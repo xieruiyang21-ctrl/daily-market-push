@@ -1,0 +1,20 @@
+name: daily-market-push
+on:
+  schedule:
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch:
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python main.py
+      - name: report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh issue create --title "美股日报 $(date +%F)" --body-file report.md
